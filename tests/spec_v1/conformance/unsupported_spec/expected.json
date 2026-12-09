@@ -1,8 +1,0 @@
-{
-  "errors": [
-    {
-      "code": "unsupported_spec",
-      "path": "contract.spec"
-    }
-  ]
-}

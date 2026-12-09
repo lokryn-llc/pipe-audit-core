@@ -1,8 +1,0 @@
-[contract]
-name = "c"
-version = "1.0.0"
-[source]
-type = "s4"
-[destination]
-type = "local"
-format = "json"

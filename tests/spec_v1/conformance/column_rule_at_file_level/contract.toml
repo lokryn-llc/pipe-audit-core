@@ -1,5 +1,0 @@
-[contract]
-name = "c"
-version = "1.0.0"
-[file]
-validation = [{ rule = "not_null" }]
