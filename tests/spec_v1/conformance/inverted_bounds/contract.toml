@@ -1,0 +1,8 @@
+[contract]
+name = "c"
+version = "1.0.0"
+[file]
+validation = [{ rule = "row_count", min = 10, max = 1 }]
+[[columns]]
+name = "a"
+validation = [{ rule = "range", min = 5, max = 1 }]

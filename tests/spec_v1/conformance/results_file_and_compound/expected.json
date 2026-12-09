@@ -1,0 +1,34 @@
+{
+  "results": [
+    {
+      "column": "file",
+      "rule": "row_count",
+      "result": "fail"
+    },
+    {
+      "column": "file",
+      "rule": "row_count",
+      "result": "pass"
+    },
+    {
+      "column": "file",
+      "rule": "completeness",
+      "result": "fail"
+    },
+    {
+      "column": "file",
+      "rule": "exists",
+      "result": "pass"
+    },
+    {
+      "column": "compound",
+      "rule": "compound_unique",
+      "result": "pass"
+    },
+    {
+      "column": "compound",
+      "rule": "compound_unique",
+      "result": "pass"
+    }
+  ]
+}

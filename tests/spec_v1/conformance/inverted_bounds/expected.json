@@ -1,0 +1,12 @@
+{
+  "errors": [
+    {
+      "code": "invalid_value",
+      "path": "columns[0].validation[0].max"
+    },
+    {
+      "code": "invalid_value",
+      "path": "file.validation[0].max"
+    }
+  ]
+}

@@ -1,0 +1,500 @@
+{
+  "$defs": {
+    "column_rule": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "rule": {
+              "const": "boolean"
+            },
+            "values": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "rule"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "min_ratio": {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            "rule": {
+              "const": "completeness"
+            }
+          },
+          "required": [
+            "rule",
+            "min_ratio"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "format": {
+              "type": "string"
+            },
+            "rule": {
+              "const": "date_format"
+            }
+          },
+          "required": [
+            "rule",
+            "format"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "min_ratio": {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            "rule": {
+              "const": "distinctness"
+            }
+          },
+          "required": [
+            "rule",
+            "min_ratio"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "rule": {
+              "const": "in_set"
+            },
+            "values": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "rule",
+            "values"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "rule": {
+              "const": "max_length"
+            },
+            "value": {
+              "minimum": 0.0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "rule",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "max": {
+              "type": "number"
+            },
+            "min": {
+              "type": "number"
+            },
+            "rule": {
+              "const": "mean_between"
+            }
+          },
+          "required": [
+            "rule",
+            "max",
+            "min"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "rule": {
+              "const": "not_in_set"
+            },
+            "values": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "rule",
+            "values"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "rule": {
+              "const": "not_null"
+            }
+          },
+          "required": [
+            "rule"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "rule": {
+              "const": "outlier_sigma"
+            },
+            "sigma": {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "rule",
+            "sigma"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "pattern": {
+              "type": "string"
+            },
+            "rule": {
+              "const": "pattern"
+            }
+          },
+          "required": [
+            "rule",
+            "pattern"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "max": {
+              "type": "integer"
+            },
+            "min": {
+              "type": "integer"
+            },
+            "rule": {
+              "const": "range"
+            }
+          },
+          "required": [
+            "rule",
+            "max",
+            "min"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "max": {
+              "type": "number"
+            },
+            "min": {
+              "type": "number"
+            },
+            "rule": {
+              "const": "stdev_between"
+            }
+          },
+          "required": [
+            "rule",
+            "max",
+            "min"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "dtype": {
+              "type": "string"
+            },
+            "rule": {
+              "const": "type"
+            }
+          },
+          "required": [
+            "rule",
+            "dtype"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "rule": {
+              "const": "unique"
+            }
+          },
+          "required": [
+            "rule"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "file_rule": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "min_ratio": {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            "rule": {
+              "const": "completeness"
+            }
+          },
+          "required": [
+            "rule",
+            "min_ratio"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "rule": {
+              "const": "exists"
+            }
+          },
+          "required": [
+            "rule"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "max": {
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "min": {
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "rule": {
+              "const": "row_count"
+            }
+          },
+          "required": [
+            "rule",
+            "min"
+          ],
+          "type": "object"
+        }
+      ]
+    }
+  },
+  "$id": "https://github.com/lokryn-llc/pipe-audit/spec/v1/contract.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "columns": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "validation": {
+            "items": {
+              "$ref": "#/$defs/column_rule"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "validation"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "compound_unique": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "columns"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "contract": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "spec": {
+          "const": 1,
+          "type": "integer"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ],
+      "type": "object"
+    },
+    "destination": {
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "enum": [
+            "csv",
+            "parquet"
+          ],
+          "type": "string"
+        },
+        "location": {
+          "type": "string"
+        },
+        "profile": {
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "local",
+            "s3",
+            "azure",
+            "gcs",
+            "not_moved"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    "file": {
+      "additionalProperties": false,
+      "properties": {
+        "validation": {
+          "items": {
+            "$ref": "#/$defs/file_rule"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "validation"
+      ],
+      "type": "object"
+    },
+    "quarantine": {
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "enum": [
+            "csv",
+            "parquet"
+          ],
+          "type": "string"
+        },
+        "location": {
+          "type": "string"
+        },
+        "profile": {
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "local",
+            "s3",
+            "azure",
+            "gcs",
+            "not_moved"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    "source": {
+      "additionalProperties": false,
+      "properties": {
+        "location": {
+          "type": "string"
+        },
+        "profile": {
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "local",
+            "s3",
+            "azure",
+            "gcs"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "contract"
+  ],
+  "title": "Pipe Audit contract, spec v1",
+  "type": "object"
+}

@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from .errors import ContractParseError
+from .spec import check
 
 
 class RuleType(str, Enum):
@@ -90,6 +91,7 @@ class Contract:
     name: str
     version: str
     tags: list[str] = field(default_factory=list)
+    spec: int = 1
 
 
 @dataclass
@@ -218,6 +220,7 @@ def _parse_contract(data: dict[str, Any]) -> Contract:
         name=data.get("name", ""),
         version=data.get("version", "0.0.0"),
         tags=data.get("tags", []),
+        spec=data.get("spec", 1),
     )
 
 
@@ -332,8 +335,10 @@ def parse_contract_data(data: dict[str, Any], path: str | None = None) -> Schema
     Raises:
         ContractParseError: If required fields are missing or invalid
     """
-    if "contract" not in data:
-        raise ContractParseError("Missing required 'contract' section", path)
+    problems = check(data)
+    if problems:
+        lines = "\n  ".join(str(p) for p in problems)
+        raise ContractParseError(f"{len(problems)} problem(s) in contract:\n  {lines}", path)
 
     try:
         return SchemaContracts(

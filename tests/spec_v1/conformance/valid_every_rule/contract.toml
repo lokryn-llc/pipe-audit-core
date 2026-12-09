@@ -1,0 +1,49 @@
+[contract]
+name = "c"
+version = "1.0.0"
+spec = 1
+tags = ["a"]
+
+[file]
+validation = [
+  { rule = "row_count", min = 1, max = 10 },
+  { rule = "completeness", min_ratio = 0.5 },
+  { rule = "exists" },
+]
+
+[[columns]]
+name = "a"
+validation = [
+  { rule = "not_null" },
+  { rule = "unique" },
+  { rule = "pattern", pattern = "^x" },
+  { rule = "max_length", value = 3 },
+  { rule = "range", min = 0, max = 9 },
+  { rule = "in_set", values = ["x"] },
+  { rule = "not_in_set", values = ["y"] },
+  { rule = "boolean" },
+  { rule = "boolean", values = ["on", "off"] },
+  { rule = "type", dtype = "int64" },
+  { rule = "date_format", format = "%Y-%m-%d" },
+  { rule = "outlier_sigma", sigma = 3 },
+  { rule = "distinctness", min_ratio = 1 },
+  { rule = "completeness", min_ratio = 0.9 },
+  { rule = "mean_between", min = 0, max = 1.5 },
+  { rule = "stdev_between", min = 0.0, max = 2 },
+]
+
+[[compound_unique]]
+columns = ["a", "b"]
+
+[source]
+type = "local"
+location = "data/c.csv"
+
+[destination]
+type = "s3"
+location = "s3://b/k"
+profile = "p"
+format = "parquet"
+
+[quarantine]
+type = "not_moved"

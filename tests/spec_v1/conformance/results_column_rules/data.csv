@@ -1,0 +1,5 @@
+id,email,age,status,score,active,joined
+1,a@x.com,30,active,10.0,yes,2024-01-01
+2,b@x.com,40,inactive,11.0,no,2024-02-01
+3,,50,active,12.0,y,2024-13-01
+3,d@x,200,banned,13.0,maybe,2024-03-01

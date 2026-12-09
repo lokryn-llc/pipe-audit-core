@@ -1,0 +1,24 @@
+{
+  "results": [
+    {
+      "column": "email",
+      "rule": "range",
+      "result": "skipped"
+    },
+    {
+      "column": "email",
+      "rule": "mean_between",
+      "result": "skipped"
+    },
+    {
+      "column": "age",
+      "rule": "pattern",
+      "result": "skipped"
+    },
+    {
+      "column": "age",
+      "rule": "max_length",
+      "result": "skipped"
+    }
+  ]
+}

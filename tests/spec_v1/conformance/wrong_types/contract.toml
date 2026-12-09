@@ -1,0 +1,10 @@
+[contract]
+name = "c"
+version = "1.0.0"
+[[columns]]
+name = "a"
+validation = [
+  { rule = "max_length", value = "10" },
+  { rule = "range", min = 1.5, max = 2 },
+  { rule = "in_set", values = [1, 2] },
+]

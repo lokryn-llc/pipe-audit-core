@@ -1,0 +1,11 @@
+[contract]
+name = "c"
+version = "1.0.0"
+
+[[columns]]
+name = "email"
+validation = [{ rule = "range", min = 0, max = 1 }, { rule = "mean_between", min = 0, max = 1 }]
+
+[[columns]]
+name = "age"
+validation = [{ rule = "pattern", pattern = "^1" }, { rule = "max_length", value = 2 }]

@@ -1,0 +1,84 @@
+{
+  "results": [
+    {
+      "column": "id",
+      "rule": "not_null",
+      "result": "pass"
+    },
+    {
+      "column": "id",
+      "rule": "unique",
+      "result": "fail"
+    },
+    {
+      "column": "id",
+      "rule": "type",
+      "result": "pass"
+    },
+    {
+      "column": "email",
+      "rule": "not_null",
+      "result": "fail"
+    },
+    {
+      "column": "email",
+      "rule": "pattern",
+      "result": "fail"
+    },
+    {
+      "column": "email",
+      "rule": "max_length",
+      "result": "pass"
+    },
+    {
+      "column": "email",
+      "rule": "completeness",
+      "result": "pass"
+    },
+    {
+      "column": "age",
+      "rule": "range",
+      "result": "fail"
+    },
+    {
+      "column": "age",
+      "rule": "mean_between",
+      "result": "pass"
+    },
+    {
+      "column": "status",
+      "rule": "in_set",
+      "result": "fail"
+    },
+    {
+      "column": "status",
+      "rule": "not_in_set",
+      "result": "pass"
+    },
+    {
+      "column": "status",
+      "rule": "distinctness",
+      "result": "fail"
+    },
+    {
+      "column": "score",
+      "rule": "stdev_between",
+      "result": "pass"
+    },
+    {
+      "column": "score",
+      "rule": "outlier_sigma",
+      "result": "pass"
+    },
+    {
+      "column": "active",
+      "rule": "boolean",
+      "result": "fail"
+    },
+    {
+      "column": "joined",
+      "rule": "date_format",
+      "result": "fail"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "errors": [
+    {
+      "code": "invalid_value",
+      "path": "destination.format"
+    },
+    {
+      "code": "invalid_value",
+      "path": "source.type",
+      "suggestion": "s3"
+    }
+  ]
+}

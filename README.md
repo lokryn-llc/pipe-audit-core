@@ -114,8 +114,20 @@ outcome = asyncio.run(
 print(outcome.passed, outcome.fail_count, outcome.skip_count)
 ```
 
-A rule placed where it is not supported (for example `row_count` inside a
-column) is reported with `result == "skipped"` rather than dropped silently.
+Contracts are checked strictly against contract spec v1 before anything
+runs. A typo, an unknown rule, or a rule at the wrong level (for example
+`row_count` inside a column) raises `ContractParseError` listing every
+problem, with "did you mean" suggestions:
+
+```
+columns[0].validation[0].valeus: unknown parameter `valeus` (did you mean `values`?)
+destinaton: unknown section `destinaton` (did you mean `destination`?)
+```
+
+`check(doc)` returns the same problems as a list, and `json_schema()` returns
+a JSON Schema for editors. A rule on a column that is missing from the data
+fails with ``column `x` not found``; `skipped` means a rule does not apply to
+the column's type (for example `range` on a string column).
 
 ## Built-in Validators
 

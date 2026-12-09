@@ -1,0 +1,10 @@
+[contract]
+name = "c"
+version = "1.0.0"
+[[columns]]
+name = "a"
+validation = [
+  { rule = "distinctness", min_ratio = 1.5 },
+  { rule = "outlier_sigma", sigma = 0 },
+  { rule = "max_length", value = -1 },
+]

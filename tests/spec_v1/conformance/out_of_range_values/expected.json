@@ -1,0 +1,16 @@
+{
+  "errors": [
+    {
+      "code": "invalid_value",
+      "path": "columns[0].validation[0].min_ratio"
+    },
+    {
+      "code": "invalid_value",
+      "path": "columns[0].validation[1].sigma"
+    },
+    {
+      "code": "invalid_value",
+      "path": "columns[0].validation[2].value"
+    }
+  ]
+}

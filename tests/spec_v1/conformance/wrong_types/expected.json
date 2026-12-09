@@ -1,0 +1,16 @@
+{
+  "errors": [
+    {
+      "code": "wrong_type",
+      "path": "columns[0].validation[0].value"
+    },
+    {
+      "code": "wrong_type",
+      "path": "columns[0].validation[1].min"
+    },
+    {
+      "code": "wrong_type",
+      "path": "columns[0].validation[2].values"
+    }
+  ]
+}

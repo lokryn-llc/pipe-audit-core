@@ -1,0 +1,6 @@
+[contract]
+name = "c"
+version = "1.0.0"
+[[columns]]
+name = "a"
+validation = [{ rule = "in_set", valeus = ["x"] }]

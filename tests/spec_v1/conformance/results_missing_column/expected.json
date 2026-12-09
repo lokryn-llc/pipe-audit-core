@@ -1,0 +1,24 @@
+{
+  "results": [
+    {
+      "column": "nope",
+      "rule": "not_null",
+      "result": "fail"
+    },
+    {
+      "column": "nope",
+      "rule": "unique",
+      "result": "fail"
+    },
+    {
+      "column": "id",
+      "rule": "not_null",
+      "result": "pass"
+    },
+    {
+      "column": "compound",
+      "rule": "compound_unique",
+      "result": "fail"
+    }
+  ]
+}
