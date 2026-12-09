@@ -1,4 +1,4 @@
-"""File movement orchestration for pipe-audit-core.
+"""File movement orchestration for lokryn-pipe-audit.
 
 This module handles writing validated data to its final destination
 (success path) or to quarantine (failure path). It supports local
