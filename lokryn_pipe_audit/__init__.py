@@ -24,6 +24,15 @@ from __future__ import annotations
 __version__ = "0.1.0"
 
 # Contracts
+# Connectors
+from .connectors import (
+    AzureConnector,
+    Connector,
+    GCSConnector,
+    LocalConnector,
+    S3Connector,
+    get_connector,
+)
 from .contracts import (
     ColumnContracts,
     CompoundUnique,
@@ -38,16 +47,6 @@ from .contracts import (
     load_contract,
     load_contract_for_file,
     parse_contract_data,
-)
-
-# Connectors
-from .connectors import (
-    AzureConnector,
-    Connector,
-    GCSConnector,
-    LocalConnector,
-    S3Connector,
-    get_connector,
 )
 
 # Drivers
@@ -85,7 +84,6 @@ from .errors import (
 from .logging import (
     AuditLogEntry,
     AuditLogger,
-    Contract as LogContract,
     Executor,
     InMemoryLogger,
     JsonlLogger,
@@ -94,6 +92,9 @@ from .logging import (
     RuleResult,
     Target,
     log_action,
+)
+from .logging import (
+    Contract as LogContract,
 )
 
 # Movement

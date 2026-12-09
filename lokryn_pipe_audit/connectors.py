@@ -11,7 +11,7 @@ import hashlib
 import hmac
 import json
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Protocol
 from urllib.parse import quote, urlparse
@@ -507,7 +507,7 @@ class AzureConnector:
             ConnectorError: If signature generation fails
         """
         parsed = urlparse(url)
-        date = datetime.now(timezone.utc).strftime("%a, %d %b %Y %H:%M:%S GMT")
+        date = datetime.now(UTC).strftime("%a, %d %b %Y %H:%M:%S GMT")
         resource = f"/{self.account_name}{parsed.path}"
 
         # Build canonical string to sign

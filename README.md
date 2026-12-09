@@ -71,6 +71,42 @@ validation = [
 ]
 ```
 
+## Running a contract end to end
+
+`run_contract_validation` reads `contracts/<name>.toml` from the working
+directory, fetches the `[source]`, validates it, and then routes the data:
+passing data goes to `[destination]`, failing data goes to `[quarantine]`.
+Leave either section out (or set `type = "not_moved"`) to skip that step.
+Files are written as `<stem>_<UTC timestamp>.csv` (or `.parquet` with
+`format = "parquet"`), with a `_quarantine` suffix for failures.
+
+```toml
+[source]
+type = "local"
+location = "data/users.csv"
+
+[destination]
+type = "local"          # or "s3" / "gcs" / "azure" with a profile
+location = "data/validated"
+
+[quarantine]
+type = "local"
+location = "data/quarantine"
+```
+
+```python
+import asyncio
+from lokryn_pipe_audit import Executor, JsonlLogger, run_contract_validation
+
+outcome = asyncio.run(
+    run_contract_validation(JsonlLogger(), "users", Executor.from_environment())
+)
+print(outcome.passed, outcome.fail_count, outcome.skip_count)
+```
+
+A rule placed where it is not supported (for example `row_count` inside a
+column) is reported with `result == "skipped"` rather than dropped silently.
+
 ## Built-in Validators
 
 | Validator | Description | Parameters |

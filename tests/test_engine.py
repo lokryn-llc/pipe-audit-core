@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import polars as pl
-import pytest
 
 from lokryn_pipe_audit.contracts import (
     ColumnContracts,
@@ -15,7 +14,6 @@ from lokryn_pipe_audit.contracts import (
     ValidationRule,
 )
 from lokryn_pipe_audit.engine import validate_dataframe
-from lokryn_pipe_audit.logging import InMemoryLogger
 
 
 class TestValidateDataframe:

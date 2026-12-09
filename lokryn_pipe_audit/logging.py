@@ -9,8 +9,8 @@ from __future__ import annotations
 import json
 import os
 import socket
-from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
+from dataclasses import asdict, dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -153,7 +153,7 @@ class AuditLogEntry:
         Returns:
             New AuditLogEntry with current timestamp
         """
-        timestamp = datetime.now(timezone.utc).isoformat()
+        timestamp = datetime.now(UTC).isoformat()
         return cls(
             timestamp=timestamp,
             level=level,
@@ -239,7 +239,7 @@ class JsonlLogger:
 
     def _today_log_path(self) -> Path:
         """Get today's log file path."""
-        today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        today = datetime.now(UTC).strftime("%Y-%m-%d")
         return self.logs_dir / f"audit-{today}.jsonl"
 
     def log_event(self, entry: AuditLogEntry) -> None:
