@@ -12,24 +12,23 @@ from pathlib import Path
 
 import polars as pl
 
-from .connectors import LocalConnector, S3Connector, get_connector
+from .connectors import get_connector
 from .contracts import (
-    CompoundUnique,
     RuleType,
     SchemaContracts,
     load_contract,
 )
 from .drivers import get_driver, get_extension_from_path
-from .errors import ValidationError
+from .errors import MovementError, ValidationError
 from .logging import (
     AuditLogEntry,
     AuditLogger,
     Contract,
     Executor,
     RuleResult,
-    Target,
     log_action,
 )
+from .movement import FileMovement
 from .profiles import Profiles, get_profile, load_profiles
 from .validators import (
     BooleanValidator,
@@ -95,6 +94,18 @@ async def execute_validation(
     Raises:
         ValidationError: If orchestration fails
     """
+    results, _ = await _execute_validation(data, extension, contracts, executor, logger)
+    return results
+
+
+async def _execute_validation(
+    data: bytes,
+    extension: str,
+    contracts: SchemaContracts,
+    executor: Executor,
+    logger: AuditLogger,
+) -> tuple[list[RuleResult], pl.DataFrame]:
+    """Run validation and also return the parsed DataFrame for movement."""
     # --- Start log ---
     entry = AuditLogEntry.create(
         event="validation_start",
@@ -142,7 +153,21 @@ async def execute_validation(
     )
     logger.log_event(entry)
 
-    return results
+    return results, df
+
+
+def _skipped(column: str, rule: RuleType, level: str) -> RuleResult:
+    """Record a rule that is not supported where the contract placed it.
+
+    Reporting it (instead of silently dropping it) keeps a misplaced rule
+    from looking like a passing contract.
+    """
+    return RuleResult(
+        column=column,
+        rule=rule.value,
+        result="skipped",
+        details=f"rule '{rule.value}' is not supported at {level} level",
+    )
 
 
 def validate_dataframe(
@@ -176,7 +201,8 @@ def validate_dataframe(
                 case RuleType.EXISTS:
                     validator = ExistsValidator()
                 case _:
-                    continue  # Skip unsupported rules at file level
+                    results.append(_skipped("file", rule.rule_type, "file"))
+                    continue
 
             report = validator.validate(df)
             results.append(
@@ -193,7 +219,8 @@ def validate_dataframe(
         for rule in col.validation:
             validator = _get_column_validator(rule.rule_type, rule.params)
             if validator is None:
-                continue  # Skip unsupported rules
+                results.append(_skipped(col.name, rule.rule_type, "column"))
+                continue
 
             report = validator.validate(df, col.name)
             results.append(
@@ -338,13 +365,18 @@ async def run_contract_validation(
         extension = "csv"  # Default
 
     # --- Execute validations ---
-    results = await execute_validation(data, extension, contracts, executor, logger)
+    results, df = await _execute_validation(data, extension, contracts, executor, logger)
 
     # --- Calculate outcome ---
     pass_count = sum(1 for r in results if r.result == "pass")
     fail_count = sum(1 for r in results if r.result == "fail")
     skip_count = sum(1 for r in results if r.result == "skipped")
     validation_passed = fail_count == 0
+
+    # --- Move data to destination (pass) or quarantine (fail) ---
+    await _move_data(
+        df, location, contracts, profiles, validation_passed, executor, logger, log_to_console
+    )
 
     # --- Completion log ---
     details = f"pass={pass_count}, fail={fail_count}, skip={skip_count}"
@@ -367,6 +399,55 @@ async def run_contract_validation(
         skip_count=skip_count,
         results=results,
     )
+
+
+async def _move_data(
+    df: pl.DataFrame,
+    location: str,
+    contracts: SchemaContracts,
+    profiles: Profiles,
+    passed: bool,
+    executor: Executor,
+    logger: AuditLogger,
+    log_to_console: bool,
+) -> None:
+    """Write data to the destination or quarantine sink, if one is configured.
+
+    Movement problems are logged rather than raised so that the validation
+    outcome is still returned to the caller.
+    """
+    sink = contracts.destination if passed else contracts.quarantine
+    if sink is None or sink.type == "not_moved":
+        return
+    kind = "destination" if passed else "quarantine"
+
+    _, dest_ok, quarantine_ok = await FileMovement.validate_profiles(
+        None, contracts.destination, contracts.quarantine, profiles
+    )
+    if not (dest_ok if passed else quarantine_ok):
+        event, details = "movement_skipped", f"{kind} profile is missing or invalid"
+    else:
+        try:
+            if passed:
+                await FileMovement.write_success_data(df, location, sink, profiles)
+                event, details = "movement_success", "Data written to destination"
+            else:
+                await FileMovement.write_quarantine_data(df, location, sink, profiles)
+                event, details = "movement_quarantine", "Data written to quarantine"
+        except MovementError as e:
+            event, details = "movement_error", f"Failed to write to {kind}: {e}"
+
+    log_action(
+        logger=logger,
+        executor=executor,
+        event=event,
+        details=details,
+        contract_name=contracts.contract.name,
+        contract_version=contracts.contract.version,
+        location=sink.location,
+    )
+    if log_to_console:
+        print(details)
 
 
 async def validate_data(

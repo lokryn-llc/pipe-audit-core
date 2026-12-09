@@ -8,13 +8,13 @@ from pathlib import Path
 
 import pytest
 
+from lokryn_pipe_audit.errors import ProfileLoadError, ProfileNotFoundError
 from lokryn_pipe_audit.profiles import (
     Profile,
     expand_env_vars,
     get_profile,
     load_profiles,
 )
-from lokryn_pipe_audit.errors import ProfileLoadError, ProfileNotFoundError
 
 
 class TestExpandEnvVars:

@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-import pytest
 import polars as pl
+import pytest
 
 from lokryn_pipe_audit import Executor, InMemoryLogger
 

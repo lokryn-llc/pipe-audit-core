@@ -7,12 +7,12 @@ filesystem and S3 backends and integrates with configured profiles.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import polars as pl
 
-from .connectors import LocalConnector, S3Connector, get_connector
+from .connectors import get_connector
 from .contracts import Destination, Quarantine, Source
 from .drivers import CsvDriver, ParquetDriver
 from .errors import MovementError
@@ -108,7 +108,7 @@ class FileMovement:
         Returns:
             Generated filename with timestamp
         """
-        timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+        timestamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
 
         # Extract stem from path
         path = Path(original_location.split("/")[-1])

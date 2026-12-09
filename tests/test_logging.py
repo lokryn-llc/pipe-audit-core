@@ -6,8 +6,6 @@ import json
 import tempfile
 from pathlib import Path
 
-import pytest
-
 from lokryn_pipe_audit.logging import (
     AuditLogEntry,
     Contract,
@@ -15,8 +13,6 @@ from lokryn_pipe_audit.logging import (
     InMemoryLogger,
     JsonlLogger,
     NoOpLogger,
-    RuleResult,
-    Target,
 )
 
 
