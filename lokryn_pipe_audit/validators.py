@@ -162,7 +162,7 @@ class PatternValidator:
         # Count non-matching values (nulls are ignored)
         bad_count = 0
         for val in series:
-            if val is not None and not self._regex.match(str(val)):
+            if val is not None and not self._regex.search(str(val)):
                 bad_count += 1
 
         if bad_count > 0:
@@ -299,8 +299,20 @@ class NotInSetValidator:
         return ValidationReport(status="pass")
 
 
+DEFAULT_BOOLEAN_TOKENS = frozenset({"true", "false", "1", "0", "t", "f", "yes", "no", "y", "n"})
+
+
 class BooleanValidator:
-    """Validates that a column contains boolean values."""
+    """Validates that a column contains boolean values.
+
+    String values are compared case-insensitively against ``values`` when given,
+    otherwise against true/false/1/0/t/f/yes/no/y/n (same as the Rust engine).
+    """
+
+    def __init__(self, values: list[str] | None = None) -> None:
+        self.tokens = (
+            frozenset(v.lower() for v in values) if values is not None else DEFAULT_BOOLEAN_TOKENS
+        )
 
     def name(self) -> str:
         return "boolean"
@@ -313,10 +325,9 @@ class BooleanValidator:
 
         # Check if string values are boolean-like
         if series.dtype == pl.String:
-            valid_values = {"true", "false", "True", "False", "TRUE", "FALSE", "1", "0"}
             bad_count = 0
             for val in series:
-                if val is not None and val not in valid_values:
+                if val is not None and val.lower() not in self.tokens:
                     bad_count += 1
 
             if bad_count > 0:
@@ -725,7 +736,7 @@ def get_column_validator(rule: ValidationRule) -> ColumnValidator:
         case RuleType.NOT_IN_SET:
             return NotInSetValidator(params["values"])
         case RuleType.BOOLEAN:
-            return BooleanValidator()
+            return BooleanValidator(params.get("values"))
         case RuleType.TYPE:
             return TypeValidator(params["dtype"])
         case RuleType.DATE_FORMAT:

@@ -7,6 +7,8 @@ filesystem and S3 backends and integrates with configured profiles.
 
 from __future__ import annotations
 
+import hashlib
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -17,6 +19,31 @@ from .contracts import Destination, Quarantine, Source
 from .drivers import CsvDriver, ParquetDriver
 from .errors import MovementError
 from .profiles import Profiles, get_profile
+
+
+@dataclass(frozen=True)
+class MovementReceipt:
+    """Where a write went and which bytes were written."""
+
+    location: str
+    bytes: int
+    sha256: str
+
+    def details(self) -> str:
+        """``location=… bytes=… sha256=…``, the form recorded in audit log details."""
+        return f"location={self.location} bytes={self.bytes} sha256={self.sha256}"
+
+
+def output_format(original_location: str, format_override: str | None) -> str:
+    """The override, else the source extension (csv or parquet), else csv.
+
+    Keeps the filename extension and the bytes in agreement, so a Parquet
+    source is never written as CSV into ``x.parquet``.
+    """
+    if format_override:
+        return format_override.lower().lstrip(".")
+    suffix = Path(original_location.split("/")[-1]).suffix.lower().lstrip(".")
+    return suffix if suffix in ("csv", "parquet") else "csv"
 
 
 class FileMovement:
@@ -114,13 +141,7 @@ class FileMovement:
         path = Path(original_location.split("/")[-1])
         stem = path.stem
 
-        # Determine extension
-        if format_override:
-            extension = format_override.lstrip(".")
-        elif path.suffix:
-            extension = path.suffix.lstrip(".")
-        else:
-            extension = "csv"
+        extension = output_format(original_location, format_override)
 
         if is_quarantine:
             return f"{stem}_{timestamp}_quarantine.{extension}"
@@ -172,7 +193,7 @@ class FileMovement:
         original_location: str,
         destination: Destination,
         profiles: Profiles,
-    ) -> None:
+    ) -> MovementReceipt | None:
         """Write validated data to the configured destination.
 
         Args:
@@ -185,7 +206,7 @@ class FileMovement:
             MovementError: If write fails
         """
         if destination.type == "not_moved":
-            return
+            return None
 
         filename = FileMovement.generate_filename(
             original_location,
@@ -193,7 +214,7 @@ class FileMovement:
             format_override=destination.format,
         )
 
-        format_type = destination.format or "csv"
+        format_type = output_format(original_location, destination.format)
         data = FileMovement.serialize_dataframe(df, format_type)
 
         if destination.location is None:
@@ -211,6 +232,7 @@ class FileMovement:
             profile_name=destination.profile,
             profiles=profiles,
         )
+        return MovementReceipt(full_path, len(data), hashlib.sha256(data).hexdigest())
 
     @staticmethod
     async def write_quarantine_data(
@@ -218,7 +240,7 @@ class FileMovement:
         original_location: str,
         quarantine: Quarantine,
         profiles: Profiles,
-    ) -> None:
+    ) -> MovementReceipt | None:
         """Write failed data to the configured quarantine.
 
         Args:
@@ -231,7 +253,7 @@ class FileMovement:
             MovementError: If write fails
         """
         if quarantine.type == "not_moved":
-            return
+            return None
 
         filename = FileMovement.generate_filename(
             original_location,
@@ -239,7 +261,7 @@ class FileMovement:
             format_override=quarantine.format,
         )
 
-        format_type = quarantine.format or "csv"
+        format_type = output_format(original_location, quarantine.format)
         data = FileMovement.serialize_dataframe(df, format_type)
 
         if quarantine.location is None:
@@ -257,6 +279,7 @@ class FileMovement:
             profile_name=quarantine.profile,
             profiles=profiles,
         )
+        return MovementReceipt(full_path, len(data), hashlib.sha256(data).hexdigest())
 
     @staticmethod
     async def _write_data(

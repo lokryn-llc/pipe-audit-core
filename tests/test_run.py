@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path
 
+import polars as pl
 import pytest
 
 from lokryn_pipe_audit import (
@@ -18,7 +20,7 @@ EXECUTOR = Executor(user="tester", host="test-host")
 
 
 def _project(tmp_path: Path, values: str, extra: str = "", rules: str = '{ rule = "unique" }') -> None:
-    (tmp_path / "contracts").mkdir()
+    (tmp_path / "contracts").mkdir(exist_ok=True)
     (tmp_path / "input.csv").write_text(f"id\n{values}", encoding="utf-8")
     (tmp_path / "contracts" / "people.toml").write_text(
         f"""[contract]
@@ -131,3 +133,40 @@ async def test_validate_data_from_bytes(tmp_path):
     outcome = await validate_data(b"id\n1\n1\n", tmp_path / "contracts" / "people.toml", EXECUTOR)
     assert not outcome.passed
     assert outcome.fail_count == 1
+
+
+def _detail(details: str, key: str) -> str:
+    return next(kv.split("=", 1)[1] for kv in details.split() if kv.startswith(f"{key}="))
+
+
+async def test_movement_log_records_location_size_and_hash(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    for rows, sink_dir, event in [("1\n2\n", "good", "movement_success"), ("1\n1\n", "bad", "movement_quarantine")]:
+        _project(tmp_path, rows, SINKS)
+        logger = InMemoryLogger()
+        await run_contract_validation(logger, "people", EXECUTOR, profiles={})
+        entry = next(e for e in logger.entries if e.event == event)
+        written = next((tmp_path / "out" / sink_dir).iterdir())
+        data = written.read_bytes()
+        assert Path(_detail(entry.details, "location")).resolve() == written.resolve()
+        assert _detail(entry.details, "bytes") == str(len(data))
+        assert _detail(entry.details, "sha256") == hashlib.sha256(data).hexdigest()
+
+
+async def test_parquet_source_is_written_as_parquet_by_default(tmp_path, monkeypatch):
+    # Regression: the filename took the source extension but the bytes
+    # defaulted to CSV, producing CSV text in a `.parquet` file.
+    monkeypatch.chdir(tmp_path)
+    pl.DataFrame({"id": [1, 2, 3]}).write_parquet(tmp_path / "input.parquet")
+    _project(tmp_path, "1\n", SINKS)
+    contract = tmp_path / "contracts" / "people.toml"
+    contract.write_text(contract.read_text().replace("input.csv", "input.parquet"))
+    logger = InMemoryLogger()
+
+    outcome = await run_contract_validation(logger, "people", EXECUTOR, profiles={})
+
+    assert outcome.passed
+    written = list((tmp_path / "out" / "good").glob("input_*.parquet"))
+    assert len(written) == 1
+    assert written[0].read_bytes()[:4] == b"PAR1"
+    assert pl.read_parquet(written[0])["id"].to_list() == [1, 2, 3]
