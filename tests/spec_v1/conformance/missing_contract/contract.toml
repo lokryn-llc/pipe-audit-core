@@ -1,3 +1,0 @@
-[[columns]]
-name = "a"
-validation = [{ rule = "not_null" }]

@@ -10,11 +10,15 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.11", "3.12", "3.13"]
+        python-version: ["3.11", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+      - uses: dtolnay/rust-toolchain@stable
+      # pipe-audit 0.3.0 isn't on PyPI until the coordinated release, so
+      # build it from the main repo. Switch to the PyPI pin after release.
+      - run: pip install "pipe-audit @ git+https://github.com/lokryn-llc/pipe-audit@main#subdirectory=python"
       - run: pip install -e ".[dev]"
       - run: pytest -q

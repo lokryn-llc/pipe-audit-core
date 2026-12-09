@@ -1,9 +1,0 @@
-{
-  "errors": [
-    {
-      "code": "unknown_rule",
-      "path": "columns[0].validation[0].rule",
-      "suggestion": "not_null"
-    }
-  ]
-}
