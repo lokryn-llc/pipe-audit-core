@@ -1,4 +1,4 @@
-"""Audit logging for pipe-audit-core.
+"""Audit logging for lokryn-pipe-audit.
 
 This module provides structured audit logging for validation events.
 Logs are written to JSONL files (one line per event) organized by date.

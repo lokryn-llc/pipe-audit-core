@@ -1,4 +1,4 @@
-"""Custom exception hierarchy for pipe-audit-core."""
+"""Custom exception hierarchy for lokryn-pipe-audit."""
 
 from __future__ import annotations
 

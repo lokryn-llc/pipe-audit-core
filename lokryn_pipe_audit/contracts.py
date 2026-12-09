@@ -1,4 +1,4 @@
-"""Contract schema definitions and TOML parsing for pipe-audit-core."""
+"""Contract schema definitions and TOML parsing for lokryn-pipe-audit."""
 
 from __future__ import annotations
 

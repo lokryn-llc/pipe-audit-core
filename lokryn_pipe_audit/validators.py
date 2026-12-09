@@ -1,4 +1,4 @@
-"""Validator protocols and implementations for pipe-audit-core.
+"""Validator protocols and implementations for lokryn-pipe-audit.
 
 This module defines the core protocols (ColumnValidator, FileValidator,
 CompoundValidator) and all validator implementations. The engine dispatches

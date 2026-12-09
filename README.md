@@ -1,6 +1,14 @@
 # lokryn-pipe-audit
 
-Data validation library for audit pipelines using Polars. Define validation contracts in TOML and validate data from local files, S3, GCS, or Azure Blob Storage.
+Pipe Audit for Python, built on Polars. Define data contracts in a few lines
+of TOML, validate files from local disk, S3, GCS or Azure Blob Storage, and
+route each file to a destination when it passes or to quarantine when it
+fails. Every step is written to a JSONL audit log, and each routed file is
+recorded with its location, size and SHA-256.
+
+Contracts use the same TOML format as the [`pipa` CLI](https://github.com/lokryn-llc/pipe-audit),
+and the shared rules are tested for identical results in both. Sealing logs
+into a verifiable ledger (`pipa logs verify`) is currently CLI-only.
 
 ## Installation
 
@@ -77,8 +85,10 @@ validation = [
 directory, fetches the `[source]`, validates it, and then routes the data:
 passing data goes to `[destination]`, failing data goes to `[quarantine]`.
 Leave either section out (or set `type = "not_moved"`) to skip that step.
-Files are written as `<stem>_<UTC timestamp>.csv` (or `.parquet` with
-`format = "parquet"`), with a `_quarantine` suffix for failures.
+Files are written as `<stem>_<UTC timestamp>.<ext>` in the source's format
+(csv or parquet) unless `format` overrides it, with a `_quarantine` suffix
+for failures. The whole file is routed (rows are not split) and the source is
+left in place.
 
 ```toml
 [source]

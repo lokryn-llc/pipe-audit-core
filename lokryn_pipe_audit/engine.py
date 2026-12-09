@@ -1,4 +1,4 @@
-"""Validation orchestration for pipe-audit-core.
+"""Validation orchestration for lokryn-pipe-audit.
 
 This module is the execution heart of the system: it takes a parsed
 contract, loads data into a Polars DataFrame, applies all file/column/compound

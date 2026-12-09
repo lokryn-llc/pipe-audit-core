@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "lokryn-pipe-audit"
 version = "0.1.0"
-description = "Data validation library for audit pipelines using Polars"
+description = "Pipe Audit for Python: TOML data contracts, routing to destination or quarantine, and JSONL audit logs, on Polars"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
@@ -43,9 +43,9 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/lokryn-llc/pipe-audit-core"
-Documentation = "https://github.com/lokryn-llc/pipe-audit-core#readme"
-Repository = "https://github.com/lokryn-llc/pipe-audit-core"
+Homepage = "https://github.com/lokryn-llc/pipe-audit-py"
+Documentation = "https://github.com/lokryn-llc/pipe-audit-py#readme"
+Repository = "https://github.com/lokryn-llc/pipe-audit-py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["lokryn_pipe_audit"]

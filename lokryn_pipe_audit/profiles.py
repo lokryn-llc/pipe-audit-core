@@ -1,6 +1,6 @@
 """Profile management for external storage providers.
 
-Profiles define how pipe-audit-core connects to external systems (S3, local)
+Profiles define how lokryn-pipe-audit connects to external systems (S3, local)
 for reading/writing validated data. They are loaded from a `profiles.toml`
 file at runtime and may contain environment-variable references for sensitive values.
 
