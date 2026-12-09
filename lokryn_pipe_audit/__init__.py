@@ -49,6 +49,9 @@ from .contracts import (
     parse_contract_data,
 )
 
+# Spec v1
+from .spec import SPEC_VERSION, SpecError, check, json_schema
+
 # Drivers
 from .drivers import (
     CsvDriver,
@@ -155,6 +158,11 @@ __all__ = [
     "Source",
     "ValidationRule",
     "load_contract",
+    # Spec v1
+    "SPEC_VERSION",
+    "SpecError",
+    "check",
+    "json_schema",
     "load_contract_for_file",
     "parse_contract_data",
     # Connectors

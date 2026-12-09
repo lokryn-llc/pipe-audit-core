@@ -1,0 +1,6 @@
+[contract]
+name = "c"
+version = "1.0.0"
+[[columns]]
+name = "a"
+validation = [{ rule = "min_between", min = 1, max = 2 }]

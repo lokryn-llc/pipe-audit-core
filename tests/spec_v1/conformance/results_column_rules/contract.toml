@@ -1,0 +1,40 @@
+[contract]
+name = "c"
+version = "1.0.0"
+
+[[columns]]
+name = "id"
+validation = [{ rule = "not_null" }, { rule = "unique" }, { rule = "type", dtype = "int64" }]
+
+[[columns]]
+name = "email"
+validation = [
+  { rule = "not_null" },
+  { rule = "pattern", pattern = "^[^@]+@[^@]+\\.[a-z]+$" },
+  { rule = "max_length", value = 7 },
+  { rule = "completeness", min_ratio = 0.7 },
+]
+
+[[columns]]
+name = "age"
+validation = [{ rule = "range", min = 0, max = 120 }, { rule = "mean_between", min = 0, max = 100 }]
+
+[[columns]]
+name = "status"
+validation = [
+  { rule = "in_set", values = ["active", "inactive"] },
+  { rule = "not_in_set", values = ["deleted"] },
+  { rule = "distinctness", min_ratio = 0.9 },
+]
+
+[[columns]]
+name = "score"
+validation = [{ rule = "stdev_between", min = 0.5, max = 2.0 }, { rule = "outlier_sigma", sigma = 3 }]
+
+[[columns]]
+name = "active"
+validation = [{ rule = "boolean" }]
+
+[[columns]]
+name = "joined"
+validation = [{ rule = "date_format", format = "%Y-%m-%d" }]

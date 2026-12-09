@@ -1,0 +1,13 @@
+{
+  "errors": [
+    {
+      "code": "unknown_key",
+      "path": "columns[0].validation[0].valeus",
+      "suggestion": "values"
+    },
+    {
+      "code": "missing_key",
+      "path": "columns[0].validation[0].values"
+    }
+  ]
+}

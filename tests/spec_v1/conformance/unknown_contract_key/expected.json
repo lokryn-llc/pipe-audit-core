@@ -1,0 +1,13 @@
+{
+  "errors": [
+    {
+      "code": "unknown_key",
+      "path": "contract.verison",
+      "suggestion": "version"
+    },
+    {
+      "code": "missing_key",
+      "path": "contract.version"
+    }
+  ]
+}

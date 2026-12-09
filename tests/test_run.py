@@ -9,6 +9,7 @@ import polars as pl
 import pytest
 
 from lokryn_pipe_audit import (
+    ContractParseError,
     Executor,
     InMemoryLogger,
     ValidationError,
@@ -111,15 +112,12 @@ async def test_missing_remote_profile_skips_movement_without_raising(tmp_path, m
     assert "movement_skipped" in _events(logger)
 
 
-async def test_misplaced_rule_is_reported_as_skipped(tmp_path, monkeypatch):
+async def test_misplaced_rule_is_rejected_before_validation(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     _project(tmp_path, "1\n2\n", rules='{ rule = "row_count", min = 1 }')
 
-    outcome = await run_contract_validation(InMemoryLogger(), "people", EXECUTOR, profiles={})
-
-    assert outcome.skip_count == 1
-    assert outcome.results[0].result == "skipped"
-    assert "not supported at column level" in (outcome.results[0].details or "")
+    with pytest.raises(ContractParseError, match="applies to file level, not column level"):
+        await run_contract_validation(InMemoryLogger(), "people", EXECUTOR, profiles={})
 
 
 async def test_unknown_contract_raises(tmp_path, monkeypatch):

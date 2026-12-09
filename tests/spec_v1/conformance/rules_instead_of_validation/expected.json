@@ -1,0 +1,12 @@
+{
+  "errors": [
+    {
+      "code": "unknown_key",
+      "path": "columns[0].rules"
+    },
+    {
+      "code": "missing_key",
+      "path": "columns[0].validation"
+    }
+  ]
+}

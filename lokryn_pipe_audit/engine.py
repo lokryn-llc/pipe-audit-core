@@ -19,7 +19,7 @@ from .contracts import (
     load_contract,
 )
 from .drivers import get_driver, get_extension_from_path
-from .errors import MovementError, ValidationError
+from .errors import ContractParseError, MovementError, ValidationError
 from .logging import (
     AuditLogEntry,
     AuditLogger,
@@ -156,17 +156,18 @@ async def _execute_validation(
     return results, df
 
 
-def _skipped(column: str, rule: RuleType, level: str) -> RuleResult:
-    """Record a rule that is not supported where the contract placed it.
+def _not_allowed(rule: RuleType, level: str) -> ContractParseError:
+    """A rule at the wrong level. The spec check rejects these before validation."""
+    return ContractParseError(f"rule '{rule.value}' is not allowed at {level} level")
 
-    Reporting it (instead of silently dropping it) keeps a misplaced rule
-    from looking like a passing contract.
-    """
+
+def _missing_column(column: str, rule: str) -> RuleResult:
+    """A rule on a column that is not in the data fails instead of aborting the run."""
     return RuleResult(
         column=column,
-        rule=rule.value,
-        result="skipped",
-        details=f"rule '{rule.value}' is not supported at {level} level",
+        rule=rule,
+        result="fail",
+        details=f"column `{column}` not found",
     )
 
 
@@ -201,8 +202,7 @@ def validate_dataframe(
                 case RuleType.EXISTS:
                     validator = ExistsValidator()
                 case _:
-                    results.append(_skipped("file", rule.rule_type, "file"))
-                    continue
+                    raise _not_allowed(rule.rule_type, "file")
 
             report = validator.validate(df)
             results.append(
@@ -216,11 +216,13 @@ def validate_dataframe(
 
     # --- Column-Level Validation ---
     for col in contracts.columns:
+        if col.name not in df.columns:
+            results.extend(_missing_column(col.name, r.rule_type.value) for r in col.validation)
+            continue
         for rule in col.validation:
             validator = _get_column_validator(rule.rule_type, rule.params)
             if validator is None:
-                results.append(_skipped(col.name, rule.rule_type, "column"))
-                continue
+                raise _not_allowed(rule.rule_type, "column")
 
             report = validator.validate(df, col.name)
             results.append(
@@ -235,6 +237,19 @@ def validate_dataframe(
     # --- Compound-Level Validation ---
     if contracts.compound_unique is not None:
         for cu in contracts.compound_unique:
+            missing = [c for c in cu.columns if c not in df.columns]
+            if missing:
+                names = ", ".join(f"`{c}`" for c in missing)
+                plural = "" if len(missing) == 1 else "s"
+                results.append(
+                    RuleResult(
+                        column="compound",
+                        rule="compound_unique",
+                        result="fail",
+                        details=f"column{plural} {names} not found",
+                    )
+                )
+                continue
             validator = CompoundUniqueValidator(columns=cu.columns)
             report = validator.validate(df)
             results.append(

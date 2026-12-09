@@ -106,7 +106,7 @@ class TestParseContractData:
         data = {"columns": []}
         with pytest.raises(ContractParseError) as exc_info:
             parse_contract_data(data)
-        assert "Missing required 'contract' section" in str(exc_info.value)
+        assert "missing required section `contract`" in str(exc_info.value)
 
     @pytest.mark.parametrize("include_validation", [False, True])
     @pytest.mark.parametrize("section", ["file", "columns"])
@@ -117,7 +117,7 @@ class TestParseContractData:
         data = {"contract": {"name": "test", "version": "1.0"}}
         data[section] = [{"name": "id", **rules}] if section == "columns" else rules
 
-        with pytest.raises(ContractParseError, match="validation"):
+        with pytest.raises(ContractParseError, match="unknown key `rules`"):
             parse_contract_data(data)
 
 

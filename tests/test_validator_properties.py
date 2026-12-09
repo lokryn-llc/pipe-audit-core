@@ -184,11 +184,11 @@ def test_file_completeness(rows, min_ratio):
     df = pl.DataFrame({"a": [r[0] for r in rows], "b": [r[1] for r in rows], "c": [r[2] for r in rows]},
                       schema={"a": pl.Int64, "b": pl.Int64, "c": pl.Int64})
     r = FileCompletenessValidator(min_ratio).validate(df)
-    cells = len(rows) * 3
-    if cells == 0:
+    if not rows:
         assert r.status == "pass"
         return
-    ratio = sum(v is not None for row in rows for v in row) / cells
+    # Spec v1: the share of rows with no null in any column.
+    ratio = sum(all(v is not None for v in row) for row in rows) / len(rows)
     assert (r.status == "pass") == (ratio >= min_ratio)
 
 

@@ -630,25 +630,22 @@ class RowCountValidator:
 
 
 class FileCompletenessValidator:
-    """Validates that the entire DataFrame has a minimum ratio of non-null values."""
+    """Validates the share of rows that have no null in any column."""
 
     def __init__(self, min_ratio: float) -> None:
         self.min_ratio = min_ratio
 
     def name(self) -> str:
-        return "file_completeness"
+        return "completeness"
 
     def validate(self, df: pl.DataFrame) -> ValidationReport:
-        total_cells = df.height * df.width
-        if total_cells == 0:
-            return ValidationReport(
-                status="pass",
-                details="dataframe is empty",
-            )
+        if df.height == 0:
+            return ValidationReport(status="pass", details="file is empty")
 
-        null_count = sum(df.get_column(col).null_count() for col in df.columns)
-        non_null_count = total_cells - null_count
-        ratio = non_null_count / total_cells
+        complete_rows = df.height - df.select(
+            pl.any_horizontal(pl.all().is_null()).sum()
+        ).item()
+        ratio = complete_rows / df.height
 
         if ratio >= self.min_ratio:
             return ValidationReport(status="pass")

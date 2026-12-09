@@ -1,0 +1,351 @@
+{
+  "spec": 1,
+  "sections": {
+    "contract": {
+      "kind": "table",
+      "required": true,
+      "keys": {
+        "name": {
+          "type": "string",
+          "required": true
+        },
+        "version": {
+          "type": "string",
+          "required": true
+        },
+        "spec": {
+          "type": "integer",
+          "const": 1
+        },
+        "tags": {
+          "type": "string[]"
+        }
+      }
+    },
+    "file": {
+      "kind": "table",
+      "keys": {
+        "validation": {
+          "type": "rules",
+          "level": "file",
+          "required": true
+        }
+      }
+    },
+    "columns": {
+      "kind": "array",
+      "keys": {
+        "name": {
+          "type": "string",
+          "required": true
+        },
+        "validation": {
+          "type": "rules",
+          "level": "column",
+          "required": true
+        }
+      }
+    },
+    "compound_unique": {
+      "kind": "array",
+      "keys": {
+        "columns": {
+          "type": "string[]",
+          "required": true
+        }
+      }
+    },
+    "source": {
+      "kind": "table",
+      "keys": {
+        "type": {
+          "type": "string",
+          "required": true,
+          "enum": [
+            "local",
+            "s3",
+            "azure",
+            "gcs"
+          ]
+        },
+        "location": {
+          "type": "string"
+        },
+        "profile": {
+          "type": "string"
+        }
+      }
+    },
+    "destination": {
+      "kind": "table",
+      "keys": {
+        "type": {
+          "type": "string",
+          "required": true,
+          "enum": [
+            "local",
+            "s3",
+            "azure",
+            "gcs",
+            "not_moved"
+          ]
+        },
+        "location": {
+          "type": "string"
+        },
+        "profile": {
+          "type": "string"
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "csv",
+            "parquet"
+          ]
+        }
+      }
+    },
+    "quarantine": {
+      "kind": "table",
+      "keys": {
+        "type": {
+          "type": "string",
+          "required": true,
+          "enum": [
+            "local",
+            "s3",
+            "azure",
+            "gcs",
+            "not_moved"
+          ]
+        },
+        "location": {
+          "type": "string"
+        },
+        "profile": {
+          "type": "string"
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "csv",
+            "parquet"
+          ]
+        }
+      }
+    }
+  },
+  "rules": {
+    "not_null": {
+      "levels": [
+        "column"
+      ],
+      "params": {}
+    },
+    "unique": {
+      "levels": [
+        "column"
+      ],
+      "params": {}
+    },
+    "pattern": {
+      "levels": [
+        "column"
+      ],
+      "params": {
+        "pattern": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "max_length": {
+      "levels": [
+        "column"
+      ],
+      "params": {
+        "value": {
+          "type": "integer",
+          "required": true,
+          "minimum": 0
+        }
+      }
+    },
+    "range": {
+      "levels": [
+        "column"
+      ],
+      "params": {
+        "min": {
+          "type": "integer",
+          "required": true
+        },
+        "max": {
+          "type": "integer",
+          "required": true
+        }
+      },
+      "ordered": [
+        "min",
+        "max"
+      ]
+    },
+    "in_set": {
+      "levels": [
+        "column"
+      ],
+      "params": {
+        "values": {
+          "type": "string[]",
+          "required": true
+        }
+      }
+    },
+    "not_in_set": {
+      "levels": [
+        "column"
+      ],
+      "params": {
+        "values": {
+          "type": "string[]",
+          "required": true
+        }
+      }
+    },
+    "boolean": {
+      "levels": [
+        "column"
+      ],
+      "params": {
+        "values": {
+          "type": "string[]"
+        }
+      }
+    },
+    "type": {
+      "levels": [
+        "column"
+      ],
+      "params": {
+        "dtype": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "date_format": {
+      "levels": [
+        "column"
+      ],
+      "params": {
+        "format": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    "outlier_sigma": {
+      "levels": [
+        "column"
+      ],
+      "params": {
+        "sigma": {
+          "type": "number",
+          "required": true,
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "distinctness": {
+      "levels": [
+        "column"
+      ],
+      "params": {
+        "min_ratio": {
+          "type": "number",
+          "required": true,
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "completeness": {
+      "levels": [
+        "column",
+        "file"
+      ],
+      "params": {
+        "min_ratio": {
+          "type": "number",
+          "required": true,
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "mean_between": {
+      "levels": [
+        "column"
+      ],
+      "params": {
+        "min": {
+          "type": "number",
+          "required": true
+        },
+        "max": {
+          "type": "number",
+          "required": true
+        }
+      },
+      "ordered": [
+        "min",
+        "max"
+      ]
+    },
+    "stdev_between": {
+      "levels": [
+        "column"
+      ],
+      "params": {
+        "min": {
+          "type": "number",
+          "required": true
+        },
+        "max": {
+          "type": "number",
+          "required": true
+        }
+      },
+      "ordered": [
+        "min",
+        "max"
+      ]
+    },
+    "row_count": {
+      "levels": [
+        "file"
+      ],
+      "params": {
+        "min": {
+          "type": "integer",
+          "required": true,
+          "minimum": 0
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "ordered": [
+        "min",
+        "max"
+      ]
+    },
+    "exists": {
+      "levels": [
+        "file"
+      ],
+      "params": {}
+    }
+  }
+}

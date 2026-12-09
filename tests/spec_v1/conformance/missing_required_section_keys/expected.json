@@ -1,0 +1,12 @@
+{
+  "errors": [
+    {
+      "code": "missing_key",
+      "path": "compound_unique[0].columns"
+    },
+    {
+      "code": "missing_key",
+      "path": "source.type"
+    }
+  ]
+}

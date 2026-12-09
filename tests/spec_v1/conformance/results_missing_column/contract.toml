@@ -1,0 +1,14 @@
+[contract]
+name = "c"
+version = "1.0.0"
+
+[[columns]]
+name = "nope"
+validation = [{ rule = "not_null" }, { rule = "unique" }]
+
+[[columns]]
+name = "id"
+validation = [{ rule = "not_null" }]
+
+[[compound_unique]]
+columns = ["id", "nope"]
