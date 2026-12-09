@@ -2,8 +2,7 @@
 
 Both packages read the same contract TOML. These cases were run through
 `pipa run` and through this package, and each test pins the result the
-Rust CLI produces. Where the two disagree today the test is a strict
-xfail, so whoever fixes one side has to update it deliberately.
+Rust CLI produces. Change a rule's semantics in both engines together.
 """
 
 from __future__ import annotations
@@ -55,19 +54,16 @@ def test_matches_rust_engine(case, rule, values, rust):
     assert run_rule(rule, values) == rust
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Rust uses Regex::is_match (match anywhere); Python uses re.match "
-    "(anchored at the start only). Decide the semantics, then align one side.",
-)
 def test_pattern_matches_anywhere_like_rust():
+    """Both engines search the whole value; anchor with ^...$ to match all of it."""
     assert run_rule({"rule": "pattern", "pattern": "abc"}, ["abc", "xabc", "abcx"]) == "pass"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Rust accepts true/false/1/0/t/f/yes/no/y/n in any case; Python "
-    "accepts only true/false/1/0 in three casings.",
-)
 def test_boolean_accepts_the_same_tokens_as_rust():
     assert run_rule({"rule": "boolean"}, ["true", "yes", "n", "t", "TRUE", "1"]) == "pass"
+    assert run_rule({"rule": "boolean"}, ["maybe"]) == "fail"
+
+
+def test_boolean_values_override_matches_rust():
+    assert run_rule({"rule": "boolean", "values": ["ja", "nein"]}, ["Ja", "nein"]) == "pass"
+    assert run_rule({"rule": "boolean", "values": ["ja", "nein"]}, ["yes"]) == "fail"

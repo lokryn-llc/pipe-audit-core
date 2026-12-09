@@ -257,7 +257,7 @@ def _get_column_validator(rule_type: RuleType, params: dict):
         case RuleType.UNIQUE:
             return UniqueValidator()
         case RuleType.BOOLEAN:
-            return BooleanValidator()
+            return BooleanValidator(params.get("values"))
         case RuleType.RANGE:
             return RangeValidator(min_val=params["min"], max_val=params["max"])
         case RuleType.PATTERN:

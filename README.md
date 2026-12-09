@@ -113,9 +113,10 @@ column) is reported with `result == "skipped"` rather than dropped silently.
 |-----------|-------------|------------|
 | `not_null` | No null values | - |
 | `unique` | All values unique | - |
-| `pattern` | Regex match | `pattern` |
+| `pattern` | Regex search anywhere in the value; anchor with `^...$` to match the whole value | `pattern` |
 | `range` | Numeric range | `min`, `max` |
 | `in_set` | Value in allowed set | `values` |
+| `boolean` | true/false/1/0/t/f/yes/no/y/n, any case (or your own tokens) | `values` (optional) |
 | `completeness` | Non-null ratio above threshold | `min_ratio` (0 to 1) |
 | `mean_between` | Column mean in range | `min`, `max` |
 | `row_count` | Row count in range | `min`, `max` |
