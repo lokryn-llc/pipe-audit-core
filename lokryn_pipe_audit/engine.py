@@ -257,7 +257,7 @@ def _get_column_validator(rule_type: RuleType, params: dict):
         case RuleType.UNIQUE:
             return UniqueValidator()
         case RuleType.BOOLEAN:
-            return BooleanValidator()
+            return BooleanValidator(params.get("values"))
         case RuleType.RANGE:
             return RangeValidator(min_val=params["min"], max_val=params["max"])
         case RuleType.PATTERN:
@@ -429,11 +429,13 @@ async def _move_data(
     else:
         try:
             if passed:
-                await FileMovement.write_success_data(df, location, sink, profiles)
+                receipt = await FileMovement.write_success_data(df, location, sink, profiles)
                 event, details = "movement_success", "Data written to destination"
             else:
-                await FileMovement.write_quarantine_data(df, location, sink, profiles)
+                receipt = await FileMovement.write_quarantine_data(df, location, sink, profiles)
                 event, details = "movement_quarantine", "Data written to quarantine"
+            if receipt is not None:
+                details = f"{details}: {receipt.details()}"
         except MovementError as e:
             event, details = "movement_error", f"Failed to write to {kind}: {e}"
 
